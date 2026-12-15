@@ -11,6 +11,8 @@ import customtkinter as ctk
 from core.system_state import SystemState
 from core.system_monitor import SystemMonitor
 from views.dashboard import Dashboard
+from views.processes import ProcessesView
+from views.files import FilesView
 
 # Set the appareance of the window itself
 ctk.set_appearance_mode("dark")
@@ -54,9 +56,7 @@ class App(ctk.CTk):
     # Expect only the reference to the model itself
     # Dosen't return anything
     def create_sidebar(self) -> None:
-
-
-        # Creating the sidebar itself
+        # Create the sidebar container
         sidebar = ctk.CTkFrame(
             self,
             width=210,
@@ -64,9 +64,13 @@ class App(ctk.CTk):
             fg_color="#1A2130"
         )
 
-        sidebar.grid(row=0, column=0, sticky="ns")
+        sidebar.grid(
+            row=0, column=0, sticky="ns"
+        )
+
         sidebar.grid_propagate(False)
 
+        # Sidebar title
         ctk.CTkLabel(
             sidebar,
             text="ROOTKIT LAB",
@@ -74,32 +78,33 @@ class App(ctk.CTk):
             text_color="#60A5FA"
         ).pack(pady=(30, 5))
 
+        # Sidebar subtitle
         ctk.CTkLabel(
             sidebar,
-            text="Educational Simulator",
+            text="Simulador",
             text_color="#94A3B8"
         ).pack(pady=(0, 30))
 
+        # Navigation dictionary
+        modules = {
+            "Dashboard": self.show_dashboard,
 
-        # Set of the modules available
-        modules = [
-            "Dashboard",
-            "Process concealment",
-            "File concealment",
-            "Persistence",
-            "Detection",
-            "Event log"
-        ]
+            "Process concealment": self.show_processes,
 
-        # Cycle for every module in modules, adding a function to show a placeholder function itself
-        for module in modules:
+            "File concealment": self.show_files,
 
-            command = (
-                self.show_dashboard
-                if module == "Dashboard"
-                else lambda name=module:
-                    self.show_placeholder(name)
-            )
+            "Persistence":
+                lambda: self.show_placeholder("Persistence"),
+
+            "Detection":
+                lambda: self.show_placeholder("Detection"),
+
+            "Event log":
+                lambda: self.show_placeholder("Event log")
+        }
+
+        # Generate navigation buttons
+        for module, command in modules.items():
 
             ctk.CTkButton(
                 sidebar,
@@ -110,12 +115,15 @@ class App(ctk.CTk):
                 fg_color="transparent",
                 hover_color="#23477D"
             ).pack(
-                fill="x", padx=12, pady=4
+                fill="x",
+                padx=12,
+                pady=4
             )
 
+        # Reset button
         ctk.CTkButton(
             sidebar,
-            text="Reset simulation",
+            text="Reiniciar simulacion",
             fg_color="#991B1B",
             hover_color="#7F1D1D",
             height=40,
@@ -176,7 +184,7 @@ class App(ctk.CTk):
 
         ctk.CTkLabel(
             self.current_view,
-            text="Module under development.",
+            text="Modulo en desarrollo.",
             text_color="#94A3B8"
         ).pack()
 
@@ -186,8 +194,40 @@ class App(ctk.CTk):
     def reset_simulation(self) -> None:
 
         self.simulation_state.reset()
-        self.simulation_state.add_event("Simulation reset.")
+        self.simulation_state.add_event("Simulacion reiniciada.")
         self.show_dashboard()
+
+
+    # show_processes - Function in charge of showing the process active
+    # Expect the reference of the module itself
+    # Returns nothing
+    def show_processes(self) -> None:
+
+        self.clear_view()
+
+        self.current_view = ProcessesView(
+            self.content,
+            self.simulation_state
+        )
+
+        self.current_view.pack(
+            fill="both",
+            expand=True
+        )
+
+    def show_files(self) -> None:
+
+        self.clear_view()
+
+        self.current_view = FilesView(
+            self.content,
+            self.simulation_state
+        )
+
+        self.current_view.pack(
+            fill="both",
+            expand=True
+        )
 
 
 if __name__ == "__main__":

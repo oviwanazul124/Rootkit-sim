@@ -45,7 +45,6 @@ class SystemState:
         # Set for orientated events ocurring on the system itself
         self.events = []
 
-        # Flag in charge to detect if the rootkit simulation is active, or not
         self.rootkit_active = False
 
         # Flag in charge to detect if the persistence of the rootkit is active, or not
@@ -63,4 +62,15 @@ class SystemState:
 
         self.events.append(
             f"[{timestamp}] {message}"
+        )
+
+    # update_rootkit_status - Function in charge of updating the current status of the rootkit
+    # Expect the reference of the model itself
+    # Returns nothing
+    def update_rootkit_status(self) -> None:
+    
+        self.rootkit_active = bool(
+        self.hidden_processes
+        or self.hidden_files
+        or self.persistence_enabled
         )
