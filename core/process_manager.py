@@ -50,7 +50,7 @@ class ProcessManager:
 
         self.simulation_state.hidden_processes.append(process)
 
-        self.simulation_state.rootkit_active = True
+        self.simulation_state.update_rootkit_status()
 
         self.simulation_state.add_event(
             f"[SIM] Proceso ocultado: {process}"

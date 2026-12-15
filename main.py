@@ -12,6 +12,7 @@ from core.system_state import SystemState
 from core.system_monitor import SystemMonitor
 from views.dashboard import Dashboard
 from views.processes import ProcessesView
+from views.files import FilesView
 
 # Set the appareance of the window itself
 ctk.set_appearance_mode("dark")
@@ -88,18 +89,17 @@ class App(ctk.CTk):
         modules = {
             "Dashboard": self.show_dashboard,
 
-            "Ocultacion de procesos": self.show_processes,
+            "Process concealment": self.show_processes,
 
-            "Ocultacion de archivos":
-                lambda: self.show_placeholder("File concealment"),
+            "File concealment": self.show_files,
 
-            "Persistencia":
+            "Persistence":
                 lambda: self.show_placeholder("Persistence"),
 
-            "Deteccion":
+            "Detection":
                 lambda: self.show_placeholder("Detection"),
 
-            "Log de eventos":
+            "Event log":
                 lambda: self.show_placeholder("Event log")
         }
 
@@ -206,6 +206,20 @@ class App(ctk.CTk):
         self.clear_view()
 
         self.current_view = ProcessesView(
+            self.content,
+            self.simulation_state
+        )
+
+        self.current_view.pack(
+            fill="both",
+            expand=True
+        )
+
+    def show_files(self) -> None:
+
+        self.clear_view()
+
+        self.current_view = FilesView(
             self.content,
             self.simulation_state
         )
