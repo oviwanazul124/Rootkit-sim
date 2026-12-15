@@ -35,9 +35,9 @@ class SystemMonitor:
     def get_system_usage() -> dict[str, str | int | float | None]:
         return {
             "cpu": psutil.cpu_percent(interval=None),
-            "ram": psutil.virtual_memory.percent,
+            "ram": psutil.virtual_memory().percent,
             "disk": psutil.disk_usage(
-                os.path.abspath(os.sep)
+                os.environ.get("SystemDrive", "C:") + "\\"
             ).percent,
             "process_count": len(psutil.pids())
         }

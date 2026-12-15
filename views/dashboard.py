@@ -8,19 +8,25 @@
 
 import customtkinter as ctk
 
+from core.system_monitor import SystemMonitor
+from core.system_state import SystemState
+
 # Dashboard class, in charge of managing the dashboard
 class Dashboard(ctk.CTkFrame):
 
-    def __init__(self, parent, state) -> None:
+    def __init__(self, parent, simulation_state: SystemState) -> None:
         super().__init__(parent, fg_color= "transparent")
 
-        self.simulation_state = state
+        self.simulation_state = simulation_state
+
+        self.system_info = SystemMonitor.get_system_info()
 
         self.grid_columnconfigure((0, 1), weight=1)
         self.grid_rowconfigure(4, weight=1)
 
         self.create_widgets()
         self.refresh()
+        self.update_monitor()
 
 
     # create_widgets - Function in charge of creating the widges of the dashboard
@@ -99,6 +105,22 @@ class Dashboard(ctk.CTkFrame):
 
         self.overview_label.pack(
             anchor="w", padx=20, pady=10
+        )
+
+        # Monitor overview
+
+        self.monitor_label = ctk.CTkLabel(
+            overview,
+            text="",
+            justify="left",
+            font=("Consolas", 14),
+            text_color="#60A5FA"
+        )
+
+        self.monitor_label.pack(
+            anchor="w",
+            padx=20,
+            pady=10
         )
 
         # Event Log     
@@ -221,8 +243,49 @@ class Dashboard(ctk.CTkFrame):
         self.event_log.configure(state="normal")
         self.event_log.delete("1.0", "end")
 
+        # Cycle for the events present, and show them
         for event in self.simulation_state.events:
             self.event_log.insert("end", event + "\n")
 
         self.event_log.see("end")
         self.event_log.configure(state="disabled")
+
+
+    # update_monitor - Function in charge of updating the monitor 
+    # Expect the reference to the model itself
+    # Returns nothing
+    def update_monitor(self) -> None:
+
+        usage = SystemMonitor.get_system_usage()
+
+
+        # Text to show
+        self.monitor_label.configure(
+            text=(
+                f"OS: {self.system_info['os']}"
+                f"{self.system_info['version']}\n"
+                f"CPU: {usage['cpu']}%\n"
+                f"RAM: {usage['ram']}%\n"
+                f"Disk: {usage['disk']}%\n"
+                f"Procesos de Windows: {usage['process_count']}"
+            )
+        )
+
+        # Process to update the set of data
+        self.monitor_job = self.after(
+            1000,
+            self.update_monitor
+        )
+
+
+    # destroy - Function in charge of destroying the monitor job
+    # Expect the reference to the model itself
+    # Returns nothing
+    def destroy(self) -> None:
+
+        if self.monitor_job is not None:
+
+            self.after_cancel(self.monitor_job)
+            self.monitor_job = None
+
+        super().destroy()
