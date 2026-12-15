@@ -61,22 +61,22 @@ class Dashboard(ctk.CTkFrame):
 
         # Status card for processes
         self.process_count = self.create_card(
-            "Processes", 2, 0, "#60A5FA"
+            "Procesos", 2, 0, "#60A5FA"
         )
 
         # Status card for files
         self.file_count = self.create_card(
-            "Files", 2, 1, "#60A5FA"
+            "Archivos", 2, 1, "#60A5FA"
         )
 
         # Status card for hidden objects
         self.hidden_count = self.create_card(
-            "Hidden objects", 3, 0, "#FBBF24"
+            "Objetos ocultos", 3, 0, "#FBBF24"
         )
 
         # Status card for the rootkit status
         self.rootkit_status = self.create_card(
-            "Rootkit status", 3, 1, "#4ADE80"
+            "Estado del rootkit", 3, 1, "#4ADE80"
         )
 
         # System overivew
@@ -92,7 +92,7 @@ class Dashboard(ctk.CTkFrame):
 
         ctk.CTkLabel(
             overview,
-            text="System Overview",
+            text="Vista del sistema",
             font=("Arial", 18, "bold")
         ).pack(anchor="w", padx=20, pady=10)
 
@@ -126,7 +126,7 @@ class Dashboard(ctk.CTkFrame):
         # Event Log     
         ctk.CTkLabel(
             self,
-            text="Recent Events",
+            text="Eventos recientes",
             font=("Arial", 18, "bold")
         ).grid(
             row=5, column=0,
@@ -219,15 +219,15 @@ class Dashboard(ctk.CTkFrame):
         active = self.simulation_state.rootkit_active
 
         self.rootkit_status.configure(
-            text="Active" if active else "Inactive",
+            text="Activo" if active else "Inactivo",
             text_color="#4ADE80" if active else "#EF4444"
         )
 
         # Updating the state of the persistence
         persistence = (
-            "Enabled"
+            "Activado"
             if self.simulation_state.persistence_enabled
-            else "Disabled"
+            else "Desactivado"
         )
 
         # Updating the overview of the configuration
@@ -235,8 +235,8 @@ class Dashboard(ctk.CTkFrame):
             text=(
                 "Entorno: Sistema Operativo Simulado\n"
                 f"Persistencia: {persistence}\n"
-                f"Reboots: {self.simulation_state.reboot_count}\n"
-                f"Hidden objects: {hidden}\n"
+                f"Reinicios: {self.simulation_state.reboot_count}\n"
+                f"Objetos ocultos: {hidden}\n"
             )
         )
 
