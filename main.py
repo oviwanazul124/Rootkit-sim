@@ -9,10 +9,10 @@
 import customtkinter as ctk
 
 from core.system_state import SystemState
-from core.system_monitor import SystemMonitor
 from views.dashboard import Dashboard
 from views.processes import ProcessesView
 from views.files import FilesView
+from views.persistence import PersistenceView
 
 # Set the appareance of the window itself
 ctk.set_appearance_mode("dark")
@@ -93,14 +93,7 @@ class App(ctk.CTk):
 
             "File concealment": self.show_files,
 
-            "Persistence":
-                lambda: self.show_placeholder("Persistence"),
-
-            "Detection":
-                lambda: self.show_placeholder("Detection"),
-
-            "Event log":
-                lambda: self.show_placeholder("Event log")
+            "Persistence": self.show_persistence,
         }
 
         # Generate navigation buttons
@@ -215,6 +208,9 @@ class App(ctk.CTk):
             expand=True
         )
 
+    # show_files - Function in charge of showing the files active
+    # Expect the reference of the module itself
+    # Returns nothing
     def show_files(self) -> None:
 
         self.clear_view()
@@ -229,6 +225,23 @@ class App(ctk.CTk):
             expand=True
         )
 
+
+    # show_persistence - Function in charge of showing the persistence active
+    # Expect the reference of the module itself
+    # Returns nothing
+    def show_persistence(self) -> None:
+
+        self.clear_view()
+
+        self.current_view = PersistenceView(
+            self.content,
+            self.simulation_state
+        )
+
+        self.current_view.pack(
+            fill="both",
+            expand=True
+        )
 
 if __name__ == "__main__":
     app = App()
